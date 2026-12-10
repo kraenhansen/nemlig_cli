@@ -87,11 +87,11 @@ The Chrome DevTools MCP integration is fully self-contained:
 - `.mcp.json` - MCP server configuration pointing to the wrapper script
 - `chrome-devtools-mcp-wrapper.sh` - Nix-shell wrapper ensuring reproducible environment with:
   - Pinned nixpkgs (nixos-25.05) for reproducibility
-  - Node.js 22 and Chromium from nix
+  - Node.js 22 from nix; Chromium from nix on Linux, the installed Google Chrome on macOS
   - Project-local Chrome profile (`.chrome-profile/`) to avoid tainting global settings
   - Pinned `chrome-devtools-mcp` version (0.10.1)
 
-No global installation required - the wrapper script handles everything.
+No global installation required beyond Nix (and Google Chrome on macOS) - the wrapper script handles everything else.
 
 ### API Discovery Process
 

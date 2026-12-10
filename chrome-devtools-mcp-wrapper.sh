@@ -1,6 +1,6 @@
 #!/usr/bin/env nix-shell
 # Pinned nixpkgs: nixos-25.05 (sha256: 1915r28xc4znrh2vf4rrjnxldw2imysz819gzhk9qlrkqanmfsxd)
-#! nix-shell -E "let pkgs = import (builtins.fetchTarball { url = \"https://github.com/nixos/nixpkgs/tarball/25.05\"; sha256 = \"1915r28xc4znrh2vf4rrjnxldw2imysz819gzhk9qlrkqanmfsxd\"; }) {}; in pkgs.mkShell { buildInputs = with pkgs; [ nodejs_22 chromium ]; }"
+#! nix-shell -E "let pkgs = import (builtins.fetchTarball { url = \"https://github.com/nixos/nixpkgs/tarball/25.05\"; sha256 = \"1915r28xc4znrh2vf4rrjnxldw2imysz819gzhk9qlrkqanmfsxd\"; }) {}; in pkgs.mkShell { buildInputs = with pkgs; [ nodejs_22 ] ++ lib.optional stdenv.isLinux chromium; }"
 #! nix-shell -i bash
 # shellcheck shell=bash
 # Wrapper script to run chrome-devtools-mcp with correct Node.js and Chromium from nix-shell
@@ -10,7 +10,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 # Set up Chrome paths
-export CHROMIUM_PATH="$(command -v chromium)"
+# nixpkgs chromium is Linux-only; use the system Chrome on macOS
+if [[ "$(uname)" == Darwin ]]; then
+  export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+else
+  export CHROMIUM_PATH="$(command -v chromium)"
+fi
 export CHROME_PROFILE_DIR="$(pwd)/.chrome-profile"
 
 # Create project-local Chrome profile directory if it doesn't exist
